@@ -1,6 +1,6 @@
 # Motor de alvos — Missão 02 / #86
 
-Motor criado em `codex/targeting-core`, base `bae71f1`. Esta continuação integra alvo automático ao jogo sobre a Missão 01 (`f91832c`); consulte o Git/PR para o estado de publicação.
+Motor criado em `codex/targeting-core`, base `bae71f1`. Alvo automático integrado à master pelas PRs #90 (`f8c07e0`) e #91 (`bdcc707`); CI `40444005732` passou. A branch pode continuar visível na worktree desta conversa mesmo após o merge. A issue #86 permanece em revisão para avaliação física e artística.
 
 Para testar: aproxime-se de um boneco; o ponto branco aparece automaticamente. O stick direito troca de alvo; **R3** torna o ponto vermelho e fixa o hard lock. Aperte R3 novamente para voltar ao branco. Ande com o stick esquerdo enquanto o corpo acompanha o alvo; ataque com X. Sem inimigos próximos, o stick direito orienta a mira livre. No teclado, **L** alterna o hard lock e WASD move. O campo mantém seus dois bonecos; testes usam um terceiro apenas em memória.
 

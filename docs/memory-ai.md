@@ -1,6 +1,6 @@
 # MEMÓRIA DO PROJETO — GAME 2D - ARUAN
 
-> Estado verificado26/10: vertical slice Xbox + Mixamo #83 agora aplica idle/walking/standard run reais de65ossos no gameplay por padrão, com comparador DEV V1, cadência por distância e apoios em mundo. Combate Sprint8 e ações explícitas MovaLab preservam caminho nativo/anterior. Revisão humana/física pendente; #83/Sprint9 não declaradas concluídas. Workspace pessoalMAIN preservado; sem downloads. Ver docs/tecnico/aruan-xbox-mixamo-slice.md e relatório xbox-locomotion-report.json.
+> Estado verificado 27/10: targeting #86 integrado à master pelas PRs #90 e #91, merge `bdcc707`; CI `40444005732` verde e localhost:5317 respondendo. Soft lock branco, hard lock vermelho, troca pelo stick e mira livre estão no jogo; avaliação física/artística do autor pendente. Missão01 #84 concluída; runas #85 e Doppelganger #87 continuam em andamento. #83/Sprint9 não declaradas concluídas. Ver `docs/tecnico/aruan-targeting-core.md`.
 
 > **LEIA PRIMEIRO.** Este é o handoff entre IAs e pessoas. Se você é uma IA (Codex, Antigravity, OpenCode, Claude etc.), atualize o bloco **“ÚLTIMA SESSÃO”** e acrescente uma linha no **“REGISTRO DE IAs”** antes de terminar. Nunca apague o histórico.
 >
@@ -13,6 +13,12 @@
 ---
 
 ## 0. ÚLTIMA SESSÃO — Sprint 9, integração Sprint8 #83
+
+### Confirmação e atualização de memória — 27/10/2026, Codex desktop / GPT-6.1 Terra
+
+Autor perguntou se o trabalho ainda estava numa branch separada e pediu atualização dos registros. Conferido: `codex/targeting-core` está totalmente incorporada à master, pela PR #90 (`f8c07e0`) e PR #91 (`bdcc707`); a worktree desta conversa continua associada à branch, mas isso não altera a versão já integrada. Master local e origin estavam em `bdcc707`, árvores limpas antes da atualização documental. CI manual `40444005732` concluída com sucesso no mesmo commit. Localhost:5317/?dev=1 respondeu HTTP200 com `js/targeting.js`; servidor da master PID18056 ativo.
+
+Entrega de #86: seleção automática branca, R3 vermelho, troca deliberada, orientação de corpo/cabeça e combate, mira livre e remoção da retícula amarela. npm test, regressão Chrome headless completa, testes Xbox simulados e ensaios V1/Mixamo passaram na sessão anterior; 335 JPEGs e 21 cenários do motor. Não foram repetidos o teste físico nem a avaliação artística/game feel nesta atualização. Issue #86 aberta Em Revisão para avaliação do autor, sem blockers ou dependentes diretos; #84 fechada/Concluído, #85 e #87 abertas/Em Andamento. #88 e #92 abertas; seus cartões não apareceram na listagem consultada, sem inferir status de Project. Gate #68 e demais revisões humanas preservados. CI, PRs, issue e localhost verificados ao vivo; publicação desta atualização documental registrada no fechamento.
 
 ### Targeting definitivo #86 — 27/10/2026, Codex desktop / GPT-6.1 Terra
 
@@ -339,6 +345,8 @@ Atualização #81: branch codex/81-humanoid-preview sobre38e359f (#80CI402596957
 | Codex-XBOX-84-INTEGRACAO | 26/10/2026 | Codex desktop | GPT-6.1 Sol | Pedido posterior do autor: aplicar f60ca64 na master e disponibilizar5317. Histórico/arquivos pessoais preservados, npm test e Xbox no servidor real verdes; físico pendente. | #84; localhost:5317/?dev=1 |
 
 | Codex-TARGETING-DEFINITIVO | 27/10/2026 | Codex desktop | GPT-6.1 Terra | #86: soft branco automático, hard vermelho, troca por stick e mira livre; direção de combate e cabeça/tronco, sem retícula. npm test, browser completo, Xbox simulado e ensaios de apoios V1/Mixamo verdes; capturas075. Físico/arte pendentes. | tests/browser-targeting.js; docs/tecnico/aruan-targeting-core.md; #86 |
+
+| Codex-TARGETING-HANDOFF | 27/10/2026 | Codex desktop | GPT-6.1 Terra | Confirmou targeting integrado à master via PRs90/91, CI40444005732 verde, #86 Em Revisão e localhost5317 HTTP200; esclareceu que a worktree ainda pode mostrar branch própria. Atualizou memória/handoff; sem novo aceite físico ou artístico. | bdcc707; #86; docs/tecnico/aruan-targeting-core.md |
 
 ## 2. RESUMO EXECUTIVO
 
