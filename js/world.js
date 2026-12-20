@@ -1,7 +1,8 @@
 'use strict';
 // Paint the world once. Sprites hold only Canvas 2D pixels produced here.
 // Animation transforms cached foliage; it never generates random paint each frame.
-const WORLD_RADIUS=810;
+const ARENA={worldRadius:1100, plazaRadius:550, obstacleInnerRadius:680};
+const WORLD_RADIUS=ARENA.worldRadius;
 const GROUND={base:'#375448',shadow:'#223c3c',light:'#718254'};
 const STONE={base:'#737b72',shadow:'#354951',light:'#b5b69a'};
 const LEAF={base:'#3c6952',shadow:'#183e3d',light:'#8b9c59'};
@@ -62,18 +63,19 @@ class World {
     const t=performance.now();this.sprites.oak=[makeTree(12),makeTree(43),makeTree(71)];this.sprites.cypress=[makeTree(33,1)];
     this.sprites.bush=[makeBush(45),makeBush(78),makeBush(19)];this.sprites.rock=[makeRock(15),makeRock(38),makeRock(62)];
     this.sprites.column=[makeColumn(13,false),makeColumn(77,true)];this.sprites.dummy=[makeDummy()];this.sprites.tuft=[makeTuft(18),makeTuft(28)];
-    const place=(kind,sx,sy,v=0,scale=1)=>{const p=groundPoint(sx,sy);this.props.push({kind,x:p[0],y:p[1],z:0,v,s:scale,r:kind==='dummy'?57:kind==='column'?34:kind==='rock'?43:kind==='bush'?0:28,flash:0,kick:0,hits:0,fade:1});};
+    const place=(kind,sx,sy,v=0,scale=1)=>{const p=groundPoint(sx,sy),d=Math.hypot(p[0],p[1]);if(d<ARENA.obstacleInnerRadius){const k=ARENA.obstacleInnerRadius/Math.max(d,1);p[0]*=k;p[1]*=k;}this.props.push({kind,x:p[0],y:p[1],z:0,v,s:scale,r:kind==='dummy'?57:kind==='column'?34:kind==='rock'?43:kind==='bush'?0:28,flash:0,kick:0,hits:0,fade:1});};
     place('dummy',-150,-15);place('dummy',150,-15);
     for(const [x,y,v] of [[-310,-85,0],[310,-135,1],[-470,120,1],[470,160,0]])place('column',x,y,v,.82);
     for(const [x,y,v,s] of [[-570,-40,0,1.1],[550,30,1,1.05],[-350,-260,2,.85],[310,-265,0,.8],[-660,170,1,.76],[650,185,2,.74]])place('oak',x,y,v,s);
     for(const [x,y] of [[-600,-175],[560,-175]])place('cypress',x,y,0,.78);
     const rnd=makeRng(643);
-    for(let i=0;i<25;i++){const a=rnd()*TAU,d=rnd.range(380,720),p=[Math.cos(a)*d,Math.sin(a)*d];const q=pj2([...p,0]);place(i%3?'bush':'rock',q[0],q[1],i%3,rnd.range(.65,1.1));}
-    for(let i=0;i<130;i++){const x=rnd.range(-780,780),y=rnd.range(-780,780);if(!inside(x,y,35)||Math.hypot(x,y)<310)continue;this.tufts.push({kind:'tuft',x,y,z:0,v:i%2,s:rnd.range(.6,1),kick:0,fade:1});}
+    for(let i=0;i<25;i++){const a=rnd()*TAU,d=rnd.range(ARENA.obstacleInnerRadius+50,WORLD_RADIUS-180),p=[Math.cos(a)*d,Math.sin(a)*d];const q=pj2([...p,0]);place(i%3?'bush':'rock',q[0],q[1],i%3,rnd.range(.65,1.1));}
+    for(let i=0;i<130;i++){const x=rnd.range(-WORLD_RADIUS,WORLD_RADIUS),y=rnd.range(-WORLD_RADIUS,WORLD_RADIUS);if(!inside(x,y,35)||Math.hypot(x,y)<ARENA.plazaRadius)continue;this.tufts.push({kind:'tuft',x,y,z:0,v:i%2,s:rnd.range(.6,1),kick:0,fade:1});}
     this.paintGround();this.buildMs=performance.now()-t;
   }
   paintGround(){
-    const s=offscreen(1800,1190,1.4),c=s.ctx;c.translate(900,515);const rnd=makeRng(781),noise=makeNoise2D(13);
+    const extent=WORLD_RADIUS+70,top=Math.ceil(extent*Cam.sinP+20),bottom=Math.ceil(extent*Cam.sinP+290);
+    const s=offscreen(extent*2,top+bottom,1.1),c=s.ctx;c.translate(extent,top);const rnd=makeRng(781),noise=makeNoise2D(13);
     const edge=[];for(let i=0;i<120;i++){const a=i/120*TAU,r=edgeR(a);edge.push([Math.cos(a)*r,Math.sin(a)*r,0]);}
     // Vertical rock strata. Fog belongs behind the island, never on top of it.
     for(let i=0;i<edge.length;i++){const a=edge[i],b=edge[(i+1)%edge.length];if((a[0]+a[1]+b[0]+b[1])<0)continue;
@@ -84,7 +86,7 @@ class World {
     const perimeter=edge.map(pj2);polygon(c,perimeter,GROUND.base,'#101e2c',4);
     c.save();c.beginPath();pathPoly(c,perimeter);c.clip();
     // Large painterly masses, then small dry-brush strokes. No uncorrelated pixel noise.
-    for(let i=0;i<240;i++){const x=rnd.range(-850,850),y=rnd.range(-480,480),rx=rnd.range(25,150),ry=rnd.range(10,55);const pts=[];
+    for(let i=0;i<240;i++){const x=rnd.range(-extent,extent),y=rnd.range(-top,bottom),rx=rnd.range(25,150),ry=rnd.range(10,55);const pts=[];
       for(let j=0;j<8;j++){const a=j/8*TAU;pts.push([x+Math.cos(a)*rx*rnd.range(.7,1.2),y+Math.sin(a)*ry]);}
       polygon(c,pts,rnd.pick(['#294941','#304d43','#3c5c49','#496b4c','#526d4d','#243f40']),null);
     }
@@ -92,25 +94,25 @@ class World {
     c.beginPath();c.moveTo(-950,30);c.bezierCurveTo(-400,25,-220,-130,0,-140);c.bezierCurveTo(300,-150,430,-230,880,-180);
     c.strokeStyle='#263d38';c.lineWidth=75;c.stroke();c.strokeStyle='#8b7b53';c.lineWidth=67;c.stroke();c.strokeStyle='#b19a64';c.lineWidth=43;c.stroke();
     for(let i=0;i<11500;i++){
-      const x=rnd.range(-860,860),y=rnd.range(-490,490);const w=rnd.range(2,16),h=rnd.range(.5,2.3);
+      const x=rnd.range(-extent,extent),y=rnd.range(-top,bottom);const w=rnd.range(2,16),h=rnd.range(.5,2.3);
       c.globalAlpha=rnd.range(.07,.22);polygon(c,[[x,y],[x+w,y-h],[x+w*.8,y+h],[x-2,y+h]],rnd.pick(['#c5bf7a','#8caa70','#132f3a','#d9c48c']),null);
     }c.globalAlpha=1;
     // Cached prop shadows: coherent light direction and soft-edged painterly silhouettes.
     for(const p of this.props){const q=pj2([p.x,p.y,0]),r=p.kind==='oak'?130:p.kind==='column'?80:p.kind==='dummy'?42:45;
       c.globalAlpha=.33;polygon(c,[[q[0]-r*.35,q[1]-7],[q[0]+r*.3,q[1]-9],[q[0]+r*1.7,q[1]+r*.36],[q[0]+r*.65,q[1]+r*.5]],'#102f39',null);c.globalAlpha=1;}
     this.plaza(c,rnd);
-    for(let i=0;i<330;i++){const a=rnd()*TAU,d=rnd.range(350,780),p=[Math.cos(a)*d,Math.sin(a)*d,0],q=pj2(p);if(!inside(p[0],p[1],15))continue;
+    for(let i=0;i<330;i++){const a=rnd()*TAU,d=rnd.range(ARENA.plazaRadius+30,WORLD_RADIUS-30),p=[Math.cos(a)*d,Math.sin(a)*d,0],q=pj2(p);if(!inside(p[0],p[1],15))continue;
       if(i%4===0){ellipse(c,q[0],q[1],2,1.6,'#d1ac6f');ellipse(c,q[0]+2,q[1]-2,1.6,1.7,'#d69868');}
       else line(c,[[q[0]-3,q[1]],[q[0]-6,q[1]-6],[q[0],q[1]],[q[0]+4,q[1]-8]],'#728960',1);
     }
     c.restore();line(c,perimeter.concat([perimeter[0]]),'#9c9c68',2);
-    this.ground={...s,ax:900,ay:515};this.cacheBuilds++;
+    this.ground={...s,ax:extent,ay:top};this.cacheBuilds++;
   }
   plaza(c,rnd){
     const pp=(r,a)=>pj2([Math.cos(a)*r,Math.sin(a)*r,0]);
-    ellipse(c,0,0,311,311*Cam.sinP,'#203d3f',INK,3);
-    for(let row=0;row<4;row++){
-      const r0=56+row*62,r1=r0+56,N=12+row*6;
+    ellipse(c,0,0,ARENA.plazaRadius,ARENA.plazaRadius*Cam.sinP,'#203d3f',INK,3);
+    for(let row=0;row<Math.ceil((ARENA.plazaRadius-56)/62);row++){
+      const r0=56+row*62,r1=Math.min(r0+56,ARENA.plazaRadius-4),N=12+row*6;
       for(let i=0;i<N;i++){
         const a=i/N*TAU+.012+(row%2)*.06,b=(i+1)/N*TAU-.012+(row%2)*.06;
         const pts=[pp(r0,a),pp(r1,a),pp(r1,b),pp(r0,b)];
@@ -121,7 +123,7 @@ class World {
     }
     ellipse(c,0,0,52,52*Cam.sinP,'#5d7067','#baad76',2);
     const star=[];for(let i=0;i<16;i++)star.push(pp(i%2?17:45,i/16*TAU));polygon(c,star,'#c9ad69','#2b4144',1.5);ellipse(c,0,0,9,9*Cam.sinP,'#efcd83');
-    for(let i=0;i<8;i++){const a=i/8*TAU;line(c,[pp(316,a),pp(328,a)],'#c8b278',2);}
+    for(let i=0;i<8;i++){const a=i/8*TAU;line(c,[pp(ARENA.plazaRadius+5,a),pp(ARENA.plazaRadius+17,a)],'#c8b278',2);}
   }
   update(dt,t,player){for(const p of this.props){p.flash=Math.max(0,p.flash-dt*5);p.kick*=Math.exp(-dt*7);const q=pj2([p.x,p.y,0]),h=pj2(player);
     const occluding=['oak','cypress','column'].includes(p.kind)&&h[0]>q[0]-130*p.s&&h[0]<q[0]+130*p.s&&h[1]<q[1]+12&&h[1]>q[1]-320*p.s;
@@ -138,5 +140,6 @@ class World {
   collide(pos){
     const r=Math.hypot(pos[0],pos[1]),max=edgeR(Math.atan2(pos[1],pos[0]))-38;if(r>max){pos[0]*=max/r;pos[1]*=max/r;}
     for(const p of this.props){if(!p.r)continue;const dx=pos[0]-p.x,dy=pos[1]-p.y,d=Math.hypot(dx,dy),min=p.r+19;if(d<min){const ux=d>.0001?dx/d:1,uy=d>.0001?dy/d:0;pos[0]=p.x+ux*min;pos[1]=p.y+uy*min;}}
+    const finalR=Math.hypot(pos[0],pos[1]),finalMax=edgeR(Math.atan2(pos[1],pos[0]))-38;if(finalR>finalMax){pos[0]*=finalMax/finalR;pos[1]*=finalMax/finalR;}
   }
 }

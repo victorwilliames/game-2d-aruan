@@ -13,6 +13,11 @@ const key=(code,down=true)=>handlers[down?'keydown':'keyup']({code,repeat:false,
 // Synthetic events may target window/document (no .matches); the handler must not throw.
 assert.doesNotThrow(()=>handlers['keydown']({code:'F24',repeat:false,target:{},preventDefault(){}}));key('F24',false);
 
+// Expanded court: clear center, world limits and projected cache encompass the island.
+assert.equal(WorldScene.cacheBuilds,1);
+for(const p of WorldScene.props)assert.ok(Math.hypot(p.x,p.y)-p.r-19>ARENA.plazaRadius,'obstacle intrudes into court');
+for(let i=0;i<720;i++){const a=i*TAU/720,r=edgeR(a),q=pj2([Math.cos(a)*r,Math.sin(a)*r,0]);assert.ok(q[0]>-WorldScene.ground.ax&&q[0]<WorldScene.ground.w-WorldScene.ground.ax&&q[1]>-WorldScene.ground.ay&&q[1]+230<WorldScene.ground.h-WorldScene.ground.ay,'ground cache clips island or strata');const pos=[Math.cos(a)*(r+200),Math.sin(a)*(r+200),0];WorldScene.collide(pos);assert.ok(Math.hypot(pos[0],pos[1])<=edgeR(Math.atan2(pos[1],pos[0]))-38+1e-8,'border clamp');}
+
 // Eight normalized screen directions, focus loss, and pause are input invariants.
 for(const codes of [['KeyW'],['KeyW','KeyD'],['KeyD'],['KeyD','KeyS'],['KeyS'],['KeyS','KeyA'],['KeyA'],['KeyA','KeyW']]){
  Input.clear();codes.forEach(c=>key(c));assert.ok(Math.abs(Math.hypot(...Input.movement())-1)<1e-12);
